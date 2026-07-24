@@ -1,61 +1,123 @@
 # We Go Unplanned — Official Links
 
-A fast, installable **link-in-bio** landing page for the *We Go Unplanned* motorcycle-travel
-brand. One card, four social buttons, no framework, no build step, no tracking, and no
-third-party requests — it works offline and can be added to a phone's home screen as an app.
+A polished, installable **link-in-bio** app for the *We Go Unplanned* motorcycle-travel
+brand, rebuilt in **Next.js**. One glassmorphic card, four social buttons, cinematic motion —
+and still fast, accessible, SEO-rich, and fully offline-capable.
 
-![We Go Unplanned](wegounplanned.jpg)
+<p align="center">
+  <img src="public/og-image.png" alt="We Go Unplanned" width="640" />
+</p>
 
-## Features
+## Stack
 
-- **Zero dependencies / zero external requests.** Brand icons are inline SVG (no icon-font
-  CDN), so first paint isn't blocked by a third party.
-- **Installable PWA.** Web app manifest + service worker → add-to-home-screen and full
-  offline support after the first visit.
-- **Share button.** Native share sheet on mobile (Web Share API) with a copy-to-clipboard
-  fallback + toast on desktop.
-- **SEO-ready.** Canonical URL, Open Graph, Twitter Card, and JSON-LD `Organization`
-  structured data (`sameAs` links every social profile to one brand entity).
-- **Accessible & responsive.** Semantic landmarks, `aria-label`s, visible focus rings,
-  fluid `clamp()` sizing, safe-area insets, `prefers-reduced-motion` support.
-- **Polished.** Animated aurora background, staggered button entrance, and subtle
-  micro-interactions — all motion-safe.
+| | |
+|---|---|
+| Framework | **Next.js 16** (App Router, static-rendered) |
+| Language | **TypeScript** |
+| Styling | **Tailwind CSS v4** + a little hand-written CSS |
+| Animation | **Framer Motion 12** |
+| Fonts | Fraunces (display serif) + Inter (body) + Space Mono (labels) via `next/font` |
+| PWA | Web app manifest + service worker (offline) |
 
-## Structure
+## Highlights
+
+- **"Golden Hour" editorial art direction** — a warm espresso-and-ember palette pulled from
+  the emblem, a two-column magazine spread on desktop / refined single column on mobile,
+  a Fraunces serif wordmark with an ember-italic accent, and a struck brass **compass
+  medallion** with a slowly rotating machined tick-ring and a static N·E·S·W rose (no
+  glowing halo).
+- **Realistic twilight ("Golden-Hour Blue Hour")** — a physically-grounded dusk: a deep,
+  desaturated teal-indigo zenith darkening through the mid-sky, then a warm sunset afterglow
+  low at the horizon glowing up through the saddles of **three atmospheric-perspective mountain
+  ranges** (hazy-light far → near-black near). Only the sky goes cool; the cards, ember accents
+  and horizon stay warm espresso — the on-brand teal-and-orange.
+- **Ambient sky motion** — the horizon afterglow breathes, a cold star-coloured field twinkles
+  (with one rare shooting star), and a soft crescent moon + faint Milky Way sit in the upper
+  sky. All felt, never fixated on.
+- **Efficient by construction** — every route prerenders to static HTML; there are no blur
+  filters, no `backdrop-filter`, and no animated blobs. Entrances are one-shot Framer Motion
+  (transform/opacity, touch-tuned); all continuous motion — the emblem ring plus the ambient
+  sky — is composite-only (`transform`/`opacity`), so idle repaint stays ~0. Star positions
+  are SSR-deterministic (seeded, no `Math.random` at render). Everything respects
+  `prefers-reduced-motion` / `-data` (the sky freezes, then drops entirely).
+- **Installable PWA** — add to home screen, launches standalone, works offline after the
+  first visit (service worker with stale-while-revalidate + a cached app shell).
+- **SEO-ready** — Metadata API drives canonical/OpenGraph/Twitter tags, a 1200×630 share
+  banner, JSON-LD `Organization` (`sameAs` ties every social profile to one entity), plus
+  generated `sitemap.xml`, `robots.txt`, and manifest.
+- **Accessible** — semantic landmarks, `aria-label`s, visible focus rings, high-contrast
+  support, motion-safe animation.
+- **Share** — native share sheet on mobile (Web Share API) with a copy-link + toast
+  fallback on desktop.
+
+## Getting started
+
+```bash
+npm install
+npm run dev      # http://localhost:3000
+```
+
+```bash
+npm run build    # production build (static)
+npm run start    # serve the production build
+npm run lint     # eslint
+```
+
+> The service worker only registers in **production** (`npm run build && npm run start`) so
+> it never caches the dev server.
+
+## Project structure
 
 ```
-index.html          Markup + all meta / structured data
-style.css           All styling (dark theme, animations, print styles)
-app.js              Year, share button, service-worker registration
-sw.js               Service worker (offline cache)
-site.webmanifest    PWA manifest
-wegounplanned.jpg   Logo (also OG image + favicon fallback)
-icons/              Generated PWA icons (192, 512, maskable, apple-touch, favicons)
-404.html            Friendly not-found page
-robots.txt          Crawl directives + sitemap pointer
-sitemap.xml         Single-URL sitemap
+app/
+  layout.tsx        Fonts, metadata/SEO, viewport, JSON-LD
+  page.tsx          Home (server) → Background + LinkHub islands
+  not-found.tsx     Branded 404
+  manifest.ts       PWA manifest  (/manifest.webmanifest)
+  sitemap.ts        /sitemap.xml
+  robots.ts         /robots.txt
+  globals.css       Theme tokens, static warm-dusk scene, emblem, rows, reduced-motion
+components/
+  Background.tsx    Static scene: twilight gradient + vignette + column rules + 3-range mountains + grain
+  Atmosphere.tsx    Ambient sky: key-light + starfield + crescent moon + Milky Way + mist
+  LinkHub.tsx       Editorial layout: brand panel + index of links, orchestrates stagger (client)
+  Emblem.tsx        Compass medallion: rotating tick-ring + static N·E·S·W rose (client)
+  LinkRow.tsx       Numbered "index of channels" row, brand-tinted on hover (client)
+  ShareButton.tsx   Web Share / clipboard + animated toast (client)
+  ServiceWorker.tsx Registers /sw.js in production (client)
+  icons.tsx         Inline SVG brand icons (no icon-font dependency)
+lib/
+  site.ts           Site config + social links (single source of truth)
+  motion.ts         Shared Framer Motion variants
+public/
+  sw.js             Service worker
+  wegounplanned.jpg, og-image.png, icons/*
 ```
 
-## Deploy (GitHub Pages)
+## Configuration
 
-1. Push the branch and enable Pages (Settings → Pages → deploy from branch).
-2. The site is served at `https://nelessx.github.io/We-go-unplanned/`.
+Absolute URLs (canonical, OG, sitemap, robots) come from **`NEXT_PUBLIC_SITE_URL`**, which
+defaults to `https://we-go-unplanned.vercel.app`. Set it to your real domain before deploying:
 
-> **Configuration:** the canonical/OG/sitemap URLs and `sw.js` scope assume that GitHub
-> Pages path. If you move to a **custom domain**, update the absolute URLs in
-> `index.html` (`<link rel="canonical">`, `og:url`, `og:image`, `twitter:image`,
-> JSON-LD `url`/`logo`), `robots.txt`, and `sitemap.xml`.
+```bash
+# .env.local
+NEXT_PUBLIC_SITE_URL=https://your-domain.com
+```
 
-## Updating the icons
+Everything else — links, handles, colours, copy — lives in [`lib/site.ts`](lib/site.ts).
 
-Icons in `icons/` are generated from `wegounplanned.jpg`. To regenerate after changing the
-logo, run a small [sharp](https://sharp.pixelplumbing.com/) script (see project notes) or
-any image tool to produce 192/512/maskable-512/apple-touch (180)/favicon (32,16) PNGs.
+## Deployment
 
-## Cache busting
+- **Vercel** (recommended): import the repo, set `NEXT_PUBLIC_SITE_URL`, deploy.
+- All routes are static, so it also works on any static host via `output: "export"` in
+  `next.config.ts` (then `npm run build` emits an `out/` folder).
 
-When you change `style.css`, `app.js`, or any precached asset, bump the `CACHE` version in
-[`sw.js`](sw.js) (e.g. `wgu-v1` → `wgu-v2`) so returning visitors get the update.
+## Maintenance
+
+- `og-image.png` and `public/icons/*` are generated from `public/wegounplanned.jpg`.
+  Regenerate with an image tool (e.g. `sharp`) if the logo changes.
+- Bump the `CACHE` version in [`public/sw.js`](public/sw.js) whenever precached assets change
+  so returning visitors get the update.
 
 ---
 
