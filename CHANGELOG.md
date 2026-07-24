@@ -2,6 +2,28 @@
 
 All work done on the `website-enhancements` branch.
 
+## v3.4 — Components lit by the scene
+
+With the twilight background in place, the foreground UI was re-treated so it looks **lit by
+that scene** rather than floating on it (direction from a 5-lens component panel → synthesis).
+
+- **One light model** — three tokens in `:root` express the scene's own light: `--lm-cool`
+  (moonlight, upper-right), `--lm-warm` (horizon afterglow, below), `--lm-shd` (cool-black
+  shadow = the sky floor, **never neutral black** — neutral black reads as a grey "sticker"
+  halo on a teal sky). Every component draws from these.
+- **Link cards → warm lit-glass slabs** — a moon-rim highlight on the top inner edge, a dark
+  under-edge for glass *thickness*, a warm ember bloom pinned to the base, and a cool-black
+  cast (offset **down-and-left**, away from the upper-right moon) that beds them into the sky.
+  Hover lifts them 3px toward the moon: rim brightens, cast deepens, the brand glow blooms from
+  below like the afterglow catching lifted glass. The lowest card gets a faint warm "seat"
+  (it's nearest the horizon). Bodies stay warm espresso — cool only touches the 1px rim + shadow.
+- **Icon chips** embossed (bone top-catch, recessed floor, brand-ignite on hover); **Share pill**
+  re-treated as the same material (dropped its cold `bg-white`); **emblem** seated with a
+  cool-black contact shadow + a faint cool moon-halo behind its warm rim; **wordmark** gets a
+  cool-ground / warm-self-glow split; the desktop **column divider** now runs cool→warm.
+- No `backdrop-filter` (the animated sky behind would force a re-blur every frame); glass is
+  simulated with gradients + edge highlights + shadows. Text stays AA/AAA (muted ~7:1).
+
 ## v3.3 — "Golden-Hour Blue Hour": a realistic twilight regrade
 
 The flat monochrome-brown scene became a physically-grounded dusk (direction from a 5-lens
