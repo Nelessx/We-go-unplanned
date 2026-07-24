@@ -34,6 +34,10 @@ and still fast, accessible, SEO-rich, and fully offline-capable.
 - **Ambient sky motion** — the horizon afterglow breathes, a cold star-coloured field twinkles
   (with one rare shooting star), and a soft crescent moon + faint Milky Way sit in the upper
   sky. All felt, never fixated on.
+- **Components lit by the scene** — one light model (`--lm-cool` moonlight / `--lm-warm`
+  afterglow / `--lm-shd` cool-black shadow) treats the cards, chips, share pill and emblem as
+  warm lit-glass: a moon-rim highlight on top, an ember bloom at the base, and a cool-black cast
+  that beds them into the twilight. No `backdrop-filter` (simulated glass), text stays AA.
 - **Efficient by construction** — every route prerenders to static HTML; there are no blur
   filters, no `backdrop-filter`, and no animated blobs. Entrances are one-shot Framer Motion
   (transform/opacity, touch-tuned); all continuous motion — the emblem ring plus the ambient
