@@ -1,0 +1,635 @@
+@import "tailwindcss";
+
+@theme {
+  /* Golden-hour system — pulled from the emblem: espresso, ember, pine, bone */
+  --color-bg: #080b0e; /* cool near-black — matches the mid-sky so overscroll never flashes warm */
+  --color-surface: #17130e; /* cards stay warm espresso — the "orange" pole */
+  --color-surface-2: #221d16;
+  --color-line: rgba(244, 237, 225, 0.09);
+  --color-ink: #f3ebdd;
+  --color-muted: #a79c8a;
+  --color-faint: #726b60;
+  --color-brass: #e68a3c; /* ember accent */
+  --color-amber: #f4a93e; /* specular highlight only */
+  --color-teal: #35766a; /* decoration only, never text */
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-fraunces), Georgia, "Times New Roman", serif;
+  --font-mono: var(--font-space-mono), ui-monospace, "SFMono-Regular", monospace;
+}
+
+/* ================================================================== *
+ *  Base
+ * ================================================================== */
+:root {
+  color-scheme: dark;
+
+  /* One light model — the UI is lit by the scene's own hues:
+     cool moonlight (upper-right) · warm afterglow (below) · cool-black shadow. */
+  --lm-cool: 206, 220, 236;
+  --lm-warm: 238, 146, 66;
+  --lm-shd: 4, 6, 11;
+}
+
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  min-height: 100svh;
+  background-color: var(--color-bg);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-synthesis-weight: none;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+}
+
+::selection {
+  background: var(--color-brass);
+  color: #1a1205;
+}
+
+@media (pointer: fine) {
+  ::-webkit-scrollbar {
+    width: 10px;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 999px;
+    border: 3px solid transparent;
+    background-clip: content-box;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.18);
+    background-clip: content-box;
+  }
+}
+
+/* ================================================================== *
+ *  Background — 100% static warm dusk. Paints once, never repaints.
+ * ================================================================== */
+/* Realistic twilight column — teal-indigo zenith (cool, never navy) darkening
+   through the mid-sky, then a warm sunset afterglow staged LOW at the horizon
+   (belt of Venus → cool earth-shadow wedge → coral rise → hot amber core).
+   CSS paints the first-listed layer on TOP, so the glows sit over the base. */
+.scene {
+  position: fixed;
+  inset: 0;
+  z-index: -4;
+  background:
+    /* Belt of Venus — desaturated rose seam, low, below the content floor */
+    linear-gradient(
+      180deg,
+      transparent 63%,
+      rgba(204, 140, 146, 0.05) 69%,
+      rgba(212, 148, 150, 0.08) 73%,
+      rgba(188, 122, 130, 0.04) 78%,
+      transparent 85%
+    ),
+    /* Earth-shadow — faint cool blue wedge just beneath the rose */
+    radial-gradient(165% 24% at 50% 78%, rgba(56, 74, 104, 0.08) 0%, transparent 60%),
+    /* Coral / salmon rise fanning up off the horizon */
+    radial-gradient(
+      132% 46% at 50% 103%,
+      rgba(226, 122, 74, 0.2),
+      rgba(190, 84, 56, 0.08) 40%,
+      transparent 66%
+    ),
+    /* Hot amber / gold core — low, wide, mostly behind the near ridge */
+    radial-gradient(
+      92% 34% at 50% 101%,
+      rgba(244, 168, 84, 0.42),
+      rgba(228, 124, 62, 0.16) 40%,
+      transparent 68%
+    ),
+    /* Base column: teal-indigo zenith → darkest mid-sky → warm espresso horizon */
+    linear-gradient(
+      180deg,
+      #0c141a 0%,
+      #0a1015 12%,
+      #080c11 24%,
+      #06090c 44%,
+      #07090c 56%,
+      #0a0b0c 68%,
+      #120f0d 80%,
+      #1d150e 90%,
+      #241811 100%
+    );
+}
+
+.scene-vignette {
+  position: fixed;
+  inset: 0;
+  z-index: -3;
+  pointer-events: none;
+  background: radial-gradient(
+    130% 116% at 50% 40%,
+    transparent 44%,
+    rgba(5, 7, 11, 0.5) 78%,
+    rgba(3, 4, 8, 0.82) 100%
+  );
+}
+
+/* Faint editorial column rules framing the content sheet */
+.scene-rules {
+  position: fixed;
+  inset: 0;
+  z-index: -3;
+  pointer-events: none;
+  display: flex;
+  justify-content: center;
+}
+.scene-rules span {
+  width: min(92vw, 1120px);
+  height: 100%;
+  border-left: 1px solid rgba(244, 237, 225, 0.045);
+  border-right: 1px solid rgba(244, 237, 225, 0.045);
+}
+
+/* Topographic ridgeline along the base — overland narrative, near-zero cost */
+.ridgeline {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: -3;
+  width: 100%;
+  height: 40vh;
+  min-height: 300px;
+  pointer-events: none;
+}
+
+.grain {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  opacity: 0.045;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ================================================================== *
+ *  Ambient sky — dusk-to-night atmosphere in the empty space.
+ *  Composite-only (transform + opacity). Sits behind content (z-10).
+ * ================================================================== */
+
+/* Warm key light — makes the existing golden-hour glow breathe + drift.
+   Kept faint so the combined top-band warm alpha stays deep (darks = premium). */
+.wx-keylight {
+  position: fixed;
+  inset: -20%;
+  z-index: -4;
+  pointer-events: none;
+  opacity: 0.85;
+  /* the warm afterglow, breathing at the HORIZON (physically correct) */
+  background: radial-gradient(
+    50% 32% at 50% 100%,
+    rgba(238, 146, 66, 0.1),
+    transparent 64%
+  );
+  will-change: transform, opacity;
+  animation:
+    wx-key-drift 51s ease-in-out infinite,
+    wx-key-breathe 39s ease-in-out infinite;
+}
+@keyframes wx-key-drift {
+  0%, 100% { transform: translate3d(-1.2%, 0, 0); }
+  50%      { transform: translate3d(1.2%, 0.6%, 0); }
+}
+@keyframes wx-key-breathe {
+  0%, 100% { opacity: 0.62; }
+  50%      { opacity: 1; }
+}
+
+/* Cold starfield, masked into the empty upper band (fades out before content) */
+.wx-stars {
+  position: fixed;
+  inset: 0;
+  z-index: -4;
+  pointer-events: none;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 11%, #000 49%, transparent 63%);
+          mask-image: linear-gradient(180deg, transparent 0, #000 11%, #000 49%, transparent 63%);
+}
+.wx-star {
+  position: absolute;
+  border-radius: 50%;
+  background: #d3dae2;
+  opacity: var(--o);
+}
+.wx-bright {
+  background: #edf1f6;
+  box-shadow: 0 0 5px 0.5px rgba(210, 219, 230, 0.5);
+}
+.wx-tw {
+  animation: wx-twinkle var(--dur) ease-in-out var(--delay) infinite;
+}
+@keyframes wx-twinkle {
+  0%, 100% { opacity: calc(var(--o) * 0.5); }
+  50%      { opacity: var(--o); }
+}
+
+/* Faint Milky Way — a soft cool band across the upper sky for depth */
+.wx-galaxy {
+  position: fixed;
+  inset: 0;
+  z-index: -4;
+  pointer-events: none;
+  background: linear-gradient(
+    154deg,
+    transparent 34%,
+    rgba(150, 176, 206, 0.035) 46%,
+    rgba(156, 180, 208, 0.045) 52%,
+    rgba(150, 176, 206, 0.035) 58%,
+    transparent 70%
+  );
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 14%, #000 46%, transparent 60%);
+          mask-image: linear-gradient(180deg, transparent 0, #000 14%, #000 46%, transparent 60%);
+}
+
+/* Soft crescent moon with a gentle halo, up in the empty corner */
+.wx-moon {
+  position: fixed;
+  top: 8vh;
+  right: 12vw;
+  z-index: -4;
+  width: clamp(40px, 4.4vw, 60px);
+  aspect-ratio: 1 / 1;
+  pointer-events: none;
+}
+.wx-moon-glow {
+  position: absolute;
+  inset: -80%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(206, 220, 236, 0.17),
+    rgba(206, 220, 236, 0.05) 40%,
+    transparent 64%
+  );
+}
+.wx-moon-body {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 37%, #eef2f8 0%, #d9e0ea 56%, #bcc6d4 100%);
+  /* offset carve → a clean crescent with a lightly-soft terminator */
+  -webkit-mask-image: radial-gradient(circle at 116% 27%, transparent 0 57%, #000 63%);
+          mask-image: radial-gradient(circle at 116% 27%, transparent 0 57%, #000 63%);
+}
+@media (max-width: 640px) {
+  .wx-moon { top: 5vh; right: 8vw; width: 44px; }
+  /* taller mobile content sits lower — keep the ranges beneath the cards */
+  .ridgeline { height: 27vh; min-height: 200px; }
+}
+
+/* One rare, brief, faint shooting star */
+.wx-shooter {
+  position: fixed;
+  top: 11vh;
+  left: 0;
+  z-index: -4;
+  width: 92px;
+  height: 1px;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(90deg, transparent, rgba(220, 230, 245, 0.75));
+  will-change: transform, opacity;
+  animation: wx-shoot 43s linear 9s infinite;
+}
+@keyframes wx-shoot {
+  0%   { opacity: 0; transform: translate3d(8vw, 0, 0) rotate(19deg); }
+  1.4% { opacity: 0.7; }
+  4%   { opacity: 0; transform: translate3d(33vw, 15vh, 0) rotate(19deg); }
+  100% { opacity: 0; transform: translate3d(33vw, 15vh, 0) rotate(19deg); }
+}
+
+/* Thin drifting mist hazing the ridgeline base */
+.wx-mist {
+  position: fixed;
+  left: -20%;
+  right: -20%;
+  z-index: -3;
+  height: 26vh;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+.wx-mist-far {
+  bottom: 13vh;
+  opacity: 0.85;
+  background: radial-gradient(52% 100% at 50% 100%, rgba(150, 166, 196, 0.05), transparent 72%);
+  animation: wx-mist-a 73s ease-in-out infinite, wx-mist-breathe-a 57s ease-in-out infinite;
+}
+.wx-mist-near {
+  bottom: 1vh;
+  opacity: 0.8;
+  background: radial-gradient(58% 100% at 50% 100%, rgba(230, 146, 84, 0.06), transparent 70%);
+  animation: wx-mist-b 61s ease-in-out infinite, wx-mist-breathe-b 47s ease-in-out infinite;
+}
+@keyframes wx-mist-a { 0%, 100% { transform: translate3d(-3%, 0, 0); } 50% { transform: translate3d(3%, 0, 0); } }
+@keyframes wx-mist-b { 0%, 100% { transform: translate3d(3%, 0, 0); } 50% { transform: translate3d(-3%, 0, 0); } }
+@keyframes wx-mist-breathe-a { 0%, 100% { opacity: 0.7; } 50% { opacity: 1; } }
+@keyframes wx-mist-breathe-b { 0%, 100% { opacity: 0.55; } 50% { opacity: 0.95; } }
+
+/* Thin the starfield on small screens so mobile stays calm */
+@media (max-width: 640px) {
+  .wx-stars span:nth-child(2n) { display: none; }
+}
+
+/* ================================================================== *
+ *  Emblem — struck golden-hour medallion (rotating tick ring + rose)
+ * ================================================================== */
+.emblem {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+
+/* single static warm rim glow */
+.emblem::before {
+  content: "";
+  position: absolute;
+  inset: -16%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(230, 138, 60, 0.22), transparent 66%);
+  z-index: -1;
+}
+
+/* the two bezel layers share a frame; the ring turns, the rose stays true.
+   Each SVG fills a positioned wrapper (inset alone under-sizes an SVG). */
+.emblem-ticks-wrap,
+.emblem-rose-wrap {
+  position: absolute;
+  inset: -10%;
+  color: var(--color-brass);
+  pointer-events: none;
+}
+.emblem-ticks-wrap {
+  will-change: transform;
+  transform-origin: 50% 50%;
+}
+.emblem-rose-wrap {
+  animation: emblem-fade 0.9s ease 0.15s both;
+}
+.emblem-ticks,
+.emblem-rose {
+  display: block;
+  height: 100%;
+  width: 100%;
+}
+
+@keyframes emblem-fade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* milled brass ring holding the logo */
+.emblem-ring {
+  position: relative;
+  height: 100%;
+  width: 100%;
+  border-radius: 50%;
+  padding: 2px;
+  background: linear-gradient(150deg, #f4dca0 0%, #c79a4e 34%, #7a5a2b 62%, #e8c988 100%);
+  box-shadow:
+    0 26px 56px -20px rgba(0, 0, 0, 0.75),
+    inset 0 1px 1px rgba(255, 255, 255, 0.45);
+}
+
+/* low-sun specular glint on the brass RIM only (logo sits above it) */
+.emblem-ring::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(58% 58% at 79% 15%, rgba(255, 240, 200, 0.55), transparent 52%);
+  pointer-events: none;
+  mix-blend-mode: screen;
+  z-index: 1;
+}
+
+.emblem-ring img {
+  position: relative;
+  z-index: 2;
+  border-radius: 50%;
+  border: 3px solid #0b0a08;
+  background: #0b0a08;
+  object-fit: cover;
+  display: block;
+  height: 100%;
+  width: 100%;
+}
+
+/* ================================================================== *
+ *  Eyebrow / kicker — instrument label
+ * ================================================================== */
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.85em;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--color-brass);
+}
+.eyebrow::before,
+.eyebrow::after {
+  content: "";
+  height: 1px;
+  width: 26px;
+  background: linear-gradient(90deg, transparent, rgba(230, 138, 60, 0.6), transparent);
+}
+
+/* When the eyebrow is left-aligned (desktop brand/links panels) drop the
+   leading rule so labels sit flush to the editorial left edge. */
+@media (min-width: 64rem) {
+  .eyebrow-flush-lg::before {
+    display: none;
+  }
+}
+
+/* ================================================================== *
+ *  Index rows
+ * ================================================================== */
+.row {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background:
+    /* glass sheen skimming the moonlit top edge — gone by 22% height */
+    linear-gradient(180deg, rgba(244, 237, 225, 0.065) 0%, rgba(244, 237, 225, 0) 22%),
+    /* warm espresso body — brightest at top, deepest at the base */
+    linear-gradient(
+      180deg,
+      rgba(244, 237, 225, 0.05) 0%,
+      rgba(244, 237, 225, 0.022) 54%,
+      rgba(244, 237, 225, 0.012) 100%
+    );
+  border: 1px solid var(--color-line);
+  box-shadow:
+    inset 0 1px 0 0 rgba(var(--lm-cool), 0.09), /* cool moon rim — top inner edge */
+    inset 0 -1px 0 0 rgba(var(--lm-shd), 0.3), /* dark under-edge = glass thickness */
+    inset 0 -18px 26px -22px rgba(var(--lm-warm), 0.1), /* warm afterglow bloom, pinned to base */
+    0 1px 2px 0 rgba(var(--lm-shd), 0.5), /* contact — grounds it on the sky */
+    -2px 14px 30px -18px rgba(var(--lm-shd), 0.7); /* soft ambient, cast down-and-left */
+  transition:
+    transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.4s ease,
+    background 0.4s ease,
+    box-shadow 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.row::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0;
+  background: radial-gradient(120% 120% at 15% 118%, var(--row-glow), transparent 60%);
+  transition: opacity 0.45s ease;
+}
+
+@media (hover: hover) {
+  .row:hover {
+    transform: translateY(-3px); /* climb toward the moon */
+    border-color: color-mix(in srgb, var(--row-color) 45%, var(--color-line));
+    background:
+      linear-gradient(180deg, rgba(244, 237, 225, 0.1) 0%, rgba(244, 237, 225, 0) 22%),
+      linear-gradient(
+        180deg,
+        rgba(244, 237, 225, 0.075) 0%,
+        rgba(244, 237, 225, 0.03) 54%,
+        rgba(244, 237, 225, 0.016) 100%
+      );
+    box-shadow:
+      inset 0 1px 0 0 rgba(var(--lm-cool), 0.14), /* rim brightens as it lifts */
+      inset 0 -1px 0 0 rgba(var(--lm-shd), 0.34),
+      inset 0 -20px 30px -22px rgba(var(--lm-warm), 0.14),
+      0 2px 4px 0 rgba(var(--lm-shd), 0.48),
+      -3px 26px 50px -20px rgba(var(--lm-shd), 0.8), /* deeper cast when raised */
+      0 10px 26px -14px var(--row-glow); /* warm brand halo = afterglow catch */
+  }
+  .row:hover::before {
+    opacity: 1;
+  }
+  .row:hover .row-chip {
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--row-color) 30%, transparent),
+      color-mix(in srgb, var(--row-color) 15%, transparent)
+    );
+    border-color: color-mix(in srgb, var(--row-color) 58%, transparent);
+    box-shadow:
+      inset 0 1px 0 0 rgba(244, 237, 225, 0.18),
+      0 0 26px -6px var(--row-glow),
+      0 2px 6px -3px rgba(var(--lm-shd), 0.5);
+  }
+  .row:hover .row-arrow {
+    transform: translate(3px, -3px);
+    color: var(--color-ink);
+  }
+}
+
+.row:active {
+  transform: translateY(-1px) scale(0.992); /* press back toward the surface */
+  box-shadow:
+    inset 0 1px 0 0 rgba(var(--lm-cool), 0.07),
+    inset 0 1px 3px 0 rgba(var(--lm-shd), 0.4), /* sinks in */
+    0 1px 2px 0 rgba(var(--lm-shd), 0.5);
+}
+
+.row:focus-visible {
+  outline: 2px solid var(--color-brass);
+  outline-offset: 3px;
+}
+
+.row-num {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  color: var(--color-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.row-chip {
+  color: var(--row-color);
+  background: color-mix(in srgb, var(--row-color) 13%, transparent);
+  border: 1px solid color-mix(in srgb, var(--row-color) 28%, transparent);
+  transition: background 0.4s ease, box-shadow 0.4s ease, border-color 0.4s ease;
+}
+
+.row-handle {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: -0.01em;
+  color: var(--color-muted);
+}
+
+.row-arrow {
+  color: var(--color-faint);
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), color 0.4s ease;
+}
+
+/* ================================================================== *
+ *  Misc
+ * ================================================================== */
+.hairline {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--color-line), transparent);
+}
+
+.rule-accent {
+  height: 2px;
+  width: 46px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--color-brass), transparent);
+}
+
+.text-shadow-soft {
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+}
+
+/* ================================================================== *
+ *  Reduced motion / data / contrast
+ * ================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .emblem-rose-wrap { animation: none !important; }
+  /* Freeze the ambient sky to a still, faint dusk (atmosphere kept, motion gone) */
+  .wx-keylight,
+  .wx-tw,
+  .wx-mist-far,
+  .wx-mist-near { animation: none !important; }
+  .wx-shooter { display: none; }
+}
+
+@media (prefers-reduced-data: reduce) {
+  .grain,
+  .ridgeline,
+  .wx-keylight,
+  .wx-galaxy,
+  .wx-moon,
+  .wx-stars,
+  .wx-shooter,
+  .wx-mist { display: none; }
+}
+
+@media (prefers-contrast: more) {
+  .row {
+    border-color: rgba(244, 237, 225, 0.4);
+    background: rgba(255, 255, 255, 0.05);
+  }
+  :root {
+    --color-muted: #c8bfae;
+  }
+}
