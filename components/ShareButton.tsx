@@ -53,7 +53,7 @@ export default function ShareButton() {
         variants={fadeUp}
         onClick={onShare}
         aria-label="Share this page"
-        className="group inline-flex min-h-[44px] items-center gap-2.5 rounded-full border border-line bg-white/[0.03] px-5 text-[13px] font-semibold tracking-wide text-muted outline-none transition-colors duration-300 hover:border-[color-mix(in_srgb,var(--color-brass)_50%,transparent)] hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-brass)]"
+        className="group inline-flex min-h-[44px] items-center gap-2.5 rounded-full border border-line bg-[linear-gradient(180deg,rgba(244,237,225,0.055),rgba(244,237,225,0.018))] px-5 text-[13px] font-semibold tracking-wide text-muted outline-none shadow-[inset_0_1px_0_0_rgba(206,220,236,0.09),0_1px_2px_0_rgba(4,6,11,0.45),0_10px_22px_-14px_rgba(4,6,11,0.7)] transition-[color,background,box-shadow,border-color,transform] duration-300 hover:-translate-y-px hover:border-[color-mix(in_srgb,var(--color-brass)_50%,transparent)] hover:bg-[linear-gradient(180deg,rgba(244,237,225,0.08),rgba(244,237,225,0.028))] hover:text-ink hover:shadow-[inset_0_1px_0_0_rgba(206,220,236,0.14),inset_0_-12px_18px_-16px_rgba(238,146,66,0.18),0_2px_4px_0_rgba(4,6,11,0.45),0_16px_30px_-16px_rgba(4,6,11,0.74)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-brass)]"
       >
         <ShareIcon className="h-[16px] w-[16px] text-brass transition-transform duration-300 group-hover:-rotate-6" />
         Share

@@ -37,12 +37,15 @@ export default function LinkHub() {
             id="profile-title"
             className="mt-7 font-display text-[clamp(34px,8vw,64px)] font-semibold leading-[0.96] tracking-[-0.01em] text-ink"
           >
-            <motion.span variants={wordUp} className="block">
+            <motion.span
+              variants={wordUp}
+              className="block [text-shadow:0_1px_2px_rgba(4,6,11,0.5)]"
+            >
               We Go
             </motion.span>
             <motion.span
               variants={wordUp}
-              className="block font-normal italic text-brass"
+              className="block font-normal italic text-brass [text-shadow:0_0_22px_rgba(230,138,60,0.22),0_1px_2px_rgba(4,6,11,0.4)]"
             >
               Unplanned
             </motion.span>
@@ -50,7 +53,7 @@ export default function LinkHub() {
 
           <motion.p
             variants={fadeUp}
-            className="mt-4 max-w-[30ch] text-balance text-[clamp(14px,3.4vw,16px)] leading-relaxed text-muted"
+            className="mt-4 max-w-[30ch] text-balance text-[clamp(14px,3.4vw,16px)] leading-relaxed text-muted text-shadow-soft"
           >
             {site.tagline}
           </motion.p>
@@ -61,7 +64,7 @@ export default function LinkHub() {
         {/* Links panel -------------------------------------------------- */}
         <section
           aria-label="Social links"
-          className="mx-auto w-full max-w-[480px] lg:mx-0 lg:max-w-[430px] lg:justify-self-end lg:border-l lg:border-line lg:pl-16"
+          className="mx-auto w-full max-w-[480px] lg:mx-0 lg:max-w-[430px] lg:justify-self-end links-seam lg:pl-16"
         >
           <motion.div
             variants={fadeUp}
