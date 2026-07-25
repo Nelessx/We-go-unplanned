@@ -8,6 +8,10 @@ and still fast, accessible, SEO-rich, and fully offline-capable.
   <img src="public/og-image.png" alt="We Go Unplanned" width="640" />
 </p>
 
+<p align="center">
+  <a href="https://we-go-unplanned.vercel.app/"><strong>🌙 Live demo → we-go-unplanned.vercel.app</strong></a>
+</p>
+
 ## Stack
 
 | | |
